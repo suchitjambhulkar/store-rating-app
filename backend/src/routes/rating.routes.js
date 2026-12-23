@@ -12,11 +12,16 @@ const {
     ratingValidator
 } = require("../validators/rating.validator");
 
+const {
+    authorize
+} = require("../middleware/role.middleware");
+
 const router = express.Router();
 
 router.post(
     "/",
     authenticate,
+    authorize("USER"),
     ratingValidator,
     addOrUpdateRating
 );

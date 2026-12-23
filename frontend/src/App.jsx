@@ -12,6 +12,13 @@ import CreateUser from "./pages/CreateUser";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
+    const user = JSON.parse(localStorage.getItem("user") || "null");
+    const token = localStorage.getItem("token");
+    const defaultRoute = token && user
+        ? user.role === "ADMIN" ? "/admin-dashboard"
+            : user.role === "STORE_OWNER" ? "/owner-dashboard"
+                : "/user-dashboard"
+        : "/login";
     return (
         <BrowserRouter>
             <Routes>
@@ -77,7 +84,7 @@ function App() {
                 {/* Default */}
                 <Route
                     path="*"
-                    element={<Navigate to="/login" replace />}
+                    element={<Navigate to={defaultRoute} replace />}
                 />
 
             </Routes>

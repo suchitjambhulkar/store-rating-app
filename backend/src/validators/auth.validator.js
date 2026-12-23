@@ -35,7 +35,18 @@ const passwordValidator = [
         .withMessage("Password must contain at least one special character")
 ];
 
+const loginValidator = [
+    body("email").trim().isEmail().withMessage("Please provide a valid email"),
+    body("password").notEmpty().withMessage("Password is required")
+];
+
+const userCreateValidator = [
+    ...registerValidator
+];
+
 module.exports = {
     registerValidator,
-    passwordValidator
+    passwordValidator,
+    loginValidator,
+    userCreateValidator
 };

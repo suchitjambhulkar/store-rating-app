@@ -6,7 +6,8 @@ const {
 } = require("../controllers/auth.controller");
 
 const {
-    registerValidator
+    registerValidator,
+    loginValidator
 } = require("../validators/auth.validator");
 
 const router = express.Router();
@@ -19,6 +20,7 @@ router.post(
 
 router.post(
     "/login",
+    loginValidator,
     login
 );
 

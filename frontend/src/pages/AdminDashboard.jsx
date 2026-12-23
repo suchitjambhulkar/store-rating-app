@@ -18,7 +18,10 @@ function AdminDashboard() {
 
     const [users, setUsers] = useState([]);
     const [stores, setStores] = useState([]);
-    const [listFilter, setListFilter] = useState("");
+    const [nameFilter, setNameFilter] = useState("");
+    const [emailFilter, setEmailFilter] = useState("");
+    const [addressFilter, setAddressFilter] = useState("");
+    const [roleFilter, setRoleFilter] = useState("");
     const [sortBy, setSortBy] = useState("name");
     const [sortDirection, setSortDirection] = useState("asc");
 
@@ -41,8 +44,21 @@ function AdminDashboard() {
                 const [statsResult, usersResult, storesResult] =
                     await Promise.all([
                         getAdminStats(token),
-                        getUsers(token),
-                        getAdminStores(token),
+                        getUsers(token, {
+                            name: nameFilter,
+                            email: emailFilter,
+                            address: addressFilter,
+                            role: roleFilter,
+                            sortBy,
+                            sortOrder: sortDirection,
+                        }),
+                        getAdminStores(token, {
+                            name: nameFilter,
+                            email: emailFilter,
+                            address: addressFilter,
+                            sortBy: sortBy === "rating" ? "rating" : sortBy,
+                            sortOrder: sortDirection,
+                        }),
                     ]);
 
                 if (statsResult.success) setStats(statsResult.data);
@@ -57,7 +73,7 @@ function AdminDashboard() {
         };
 
         void loadDashboard();
-    }, [navigate, token, user?.role]);
+    }, [navigate, token, user?.role, nameFilter, emailFilter, addressFilter, roleFilter, sortBy, sortDirection]);
 
     const logout = () => {
         localStorage.removeItem("token");
@@ -66,16 +82,8 @@ function AdminDashboard() {
         navigate("/login");
     };
 
-    const matchesFilter = (item) => Object.values(item).some((value) =>
-        String(value || "").toLowerCase().includes(listFilter.toLowerCase())
-    );
-    const sortItems = (items) => [...items].filter(matchesFilter).sort((first, second) => {
-        const left = String(first[sortBy] || "").toLowerCase();
-        const right = String(second[sortBy] || "").toLowerCase();
-        return (left.localeCompare(right)) * (sortDirection === "asc" ? 1 : -1);
-    });
-    const visibleUsers = sortItems(users);
-    const visibleStores = sortItems(stores);
+    const visibleUsers = users;
+    const visibleStores = stores;
 
     return (
         <div className="admin-page">
@@ -149,12 +157,21 @@ function AdminDashboard() {
                 )}
 
                 <div className="admin-filters">
-                    <input className="form-input" placeholder="Filter name, email, address, or role" value={listFilter} onChange={(event) => setListFilter(event.target.value)} />
+                    <input className="form-input" placeholder="Filter name" value={nameFilter} onChange={(event) => setNameFilter(event.target.value)} />
+                    <input className="form-input" placeholder="Filter email" value={emailFilter} onChange={(event) => setEmailFilter(event.target.value)} />
+                    <input className="form-input" placeholder="Filter address" value={addressFilter} onChange={(event) => setAddressFilter(event.target.value)} />
+                    <select className="form-input" value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)}>
+                        <option value="">All roles</option>
+                        <option value="USER">Normal User</option>
+                        <option value="ADMIN">Administrator</option>
+                        <option value="STORE_OWNER">Store Owner</option>
+                    </select>
                     <select className="form-input" value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
                         <option value="name">Sort by name</option>
                         <option value="email">Sort by email</option>
                         <option value="address">Sort by address</option>
                         <option value="role">Sort by role</option>
+                        <option value="rating">Sort by rating</option>
                     </select>
                     <button className="admin-secondary-btn" type="button" onClick={() => setSortDirection((current) => current === "asc" ? "desc" : "asc")}>{sortDirection === "asc" ? "Ascending" : "Descending"}</button>
                 </div>

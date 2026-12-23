@@ -13,6 +13,12 @@ function ChangePassword() {
     const [loading, setLoading] = useState(false);
 
     const token = localStorage.getItem("token");
+    const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+    const backRoute = currentUser?.role === "ADMIN"
+        ? "/admin-dashboard"
+        : currentUser?.role === "STORE_OWNER"
+            ? "/owner-dashboard"
+            : "/user-dashboard";
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -167,7 +173,7 @@ function ChangePassword() {
 
                 <div className="auth-footer">
 
-                    <Link to={JSON.parse(localStorage.getItem("user") || "null")?.role === "STORE_OWNER" ? "/owner-dashboard" : "/user-dashboard"}>
+                    <Link to={backRoute}>
                         ← Back to Dashboard
                     </Link>
 

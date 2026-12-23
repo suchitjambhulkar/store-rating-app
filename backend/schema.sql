@@ -17,6 +17,10 @@ CREATE TABLE IF NOT EXISTS stores (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS users_email_lower_idx ON users (LOWER(email));
+CREATE UNIQUE INDEX IF NOT EXISTS stores_email_lower_idx ON stores (LOWER(email));
+CREATE UNIQUE INDEX IF NOT EXISTS stores_owner_unique_idx ON stores(owner_id) WHERE owner_id IS NOT NULL;
+
 CREATE TABLE IF NOT EXISTS ratings (
     id SERIAL PRIMARY KEY,
     store_id INTEGER NOT NULL REFERENCES stores(id) ON DELETE CASCADE,

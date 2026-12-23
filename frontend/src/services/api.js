@@ -1,4 +1,4 @@
-const API_URL = "https://store-rating-app-08t0.onrender.com/api";
+const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace(/\/$/, "");
 
 export const registerUser = async (userData) => {
     const response = await fetch(`${API_URL}/auth/register`, {
@@ -24,9 +24,9 @@ export const loginUser = async (loginData) => {
     return response.json();
 };
 
-export const getStores = async (token, search = "") => {
-    const query = encodeURIComponent(search.trim());
-    const response = await fetch(`${API_URL}/stores?search=${query}`, {
+export const getStores = async (token, search = "", sortBy = "name", sortOrder = "asc") => {
+    const params = new URLSearchParams({ search: search.trim(), sortBy, sortOrder });
+    const response = await fetch(`${API_URL}/stores?${params}`, {
         headers: {
             Authorization: `Bearer ${token}`
         }
@@ -66,8 +66,12 @@ export const updatePassword = async (token, password) => {
     return response.json();
 };
 
-export const getUsers = async (token) => {
-    const response = await fetch(`${API_URL}/users`, {
+export const getUsers = async (token, filters = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== "") params.set(key, value);
+    });
+    const response = await fetch(`${API_URL}/users${params.size ? `?${params}` : ""}`, {
         headers: {
             Authorization: `Bearer ${token}`
         }
@@ -99,8 +103,12 @@ export const createStore = async (token, storeData) => {
     return response.json();
 };
 
-export const getAdminStores = async (token) => {
-    const response = await fetch(`${API_URL}/stores/admin`, {
+export const getAdminStores = async (token, filters = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== "") params.set(key, value);
+    });
+    const response = await fetch(`${API_URL}/stores/admin${params.size ? `?${params}` : ""}`, {
         headers: {
             Authorization: `Bearer ${token}`
         }

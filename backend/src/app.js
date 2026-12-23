@@ -26,4 +26,19 @@ app.use("/api/stores", storeRoutes);
 
 app.use("/api/ratings", ratingRoutes);
 
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        message: "API endpoint not found"
+    });
+});
+
+app.use((error, req, res, next) => {
+    console.error(error);
+    res.status(error.status || 500).json({
+        success: false,
+        message: error.message || "Internal server error"
+    });
+});
+
 module.exports = app;

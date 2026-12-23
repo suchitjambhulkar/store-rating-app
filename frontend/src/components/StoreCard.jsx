@@ -105,7 +105,9 @@ function StoreCard({ store, onRatingSubmit }) {
                 >
                     {isSubmitting
                         ? "Submitting..."
-                        : "Submit Rating"}
+                        : store.my_rating
+                            ? "Modify Rating"
+                            : "Submit Rating"}
                 </button>
 
             </div>

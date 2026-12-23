@@ -4,6 +4,8 @@ const {
     getAllStores,
     createStore,
     getAllStoresForAdmin,
+    getStoreById,
+    updateStore,
     getOwnerDashboard
 } = require("../controllers/store.controller");
 
@@ -46,6 +48,7 @@ const router = express.Router();
 router.get(
     "/",
     authenticate,
+    authorize("USER"),
     getAllStores
 );
 
@@ -84,6 +87,21 @@ router.get(
     authenticate,
     authorize("STORE_OWNER"),
     getOwnerDashboard
+);
+
+router.get(
+    "/:id",
+    authenticate,
+    authorize("ADMIN"),
+    getStoreById
+);
+
+router.put(
+    "/:id",
+    authenticate,
+    authorize("ADMIN"),
+    storeValidator,
+    updateStore
 );
 
 

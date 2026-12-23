@@ -12,7 +12,9 @@ function ProtectedRoute({ children, role }) {
         if (user.role === "ADMIN") {
             return <Navigate to="/admin-dashboard" replace />;
         }
-
+        if (user.role === "STORE_OWNER") {
+            return <Navigate to="/owner-dashboard" replace />;
+        }
         return <Navigate to="/user-dashboard" replace />;
     }
 

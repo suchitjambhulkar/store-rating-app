@@ -1,6 +1,10 @@
 const pool = require("../config/db");
 
 const addOrUpdateRating = async (userId, storeId, rating) => {
+    const store = await pool.query("SELECT id FROM stores WHERE id = $1", [storeId]);
+    if (store.rows.length === 0) {
+        throw new Error("Store not found");
+    }
     const existingRating = await pool.query(
         `SELECT id
          FROM ratings
