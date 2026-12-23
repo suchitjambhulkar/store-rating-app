@@ -1,4 +1,7 @@
-const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace(/\/$/, "");
+const API_URL = (
+    import.meta.env.VITE_API_URL ||
+    "https://store-rating-app-08t0.onrender.com/api"
+).replace(/\/$/, "");
 
 export const registerUser = async (userData) => {
     const response = await fetch(`${API_URL}/auth/register`, {
